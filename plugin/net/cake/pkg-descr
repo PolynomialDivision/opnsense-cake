@@ -14,6 +14,16 @@ built in, the plugin uses that CAKE, and sub-tick release replaces it.
 Plugin Changelog
 ================
 
+1.4.21
+
+* cake-kmod 1.5.21 and dummynet-st 1.0.21 (their CAKE): no more long
+  pauses when one host has very many busy flows. Choosing the next packet
+  could then take many milliseconds, during which the shaper sent
+  nothing: up to 43 ms measured with 1000 flows at 10 Mbit/s and 17 ms at
+  100 Mbit/s, now under 1 ms. Each host's share of the bandwidth stays
+  the same to within 0.5% of the link
+* os-cake 1.4.21: no changes of its own
+
 1.4.20
 
 * dummynet-st 1.0.20: fewer late releases with sub-tick release on. From

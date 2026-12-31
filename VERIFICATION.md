@@ -212,6 +212,8 @@ scripts are in [`test/`](test/); the design they test is in
   (debug build), park and features (release build) pass; the same load's
   latest release was 2.2 ms. On the KASAN kernel: 2 million fuzzed packets,
   robustness and stress pass.
+  dn_cake.ko with it on the stock dummynet, 27.1 beta kernel: robustness
+  (debug build) passes.
 - COBALT against sch_cake (`test/cobalt-diff.sh`, sch_cake at
   `torvalds/linux` 700b4c6c70d6): both implementations are extracted from
   their sources, built side by side and driven with the same random
