@@ -6,4 +6,10 @@
             <pattern>api/cake/*</pattern>
         </patterns>
     </page-firewall-trafficshaper-cake>
+    <page-status-trafficshaper-cake>
+        <name>Status: Shaper: CAKE</name>
+        <patterns>
+            <pattern>api/cake/service/status</pattern>
+        </patterns>
+    </page-status-trafficshaper-cake>
 </acl>
