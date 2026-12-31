@@ -32,24 +32,31 @@
  * daemon, so the dnctl wrapper keeps a placeholder process running, with its PID in
  * /var/run/cake.pid, while it has set them all up (lib.set_active). Restart reloads the
  * shaper, which also replaces a dn_cake.ko an upgrade left loaded.
+ * OPNsense also asks for the services while it boots, before the network is up: with the
+ * plugin's files incomplete (power lost just after the installation) an error here would
+ * end the boot, so there is no entry then.
  */
 function cake_services()
 {
     $services = [];
 
-    foreach ((new \OPNsense\Cake\Cake())->pipes->pipe->iterateItems() as $pipe) {
-        if ((string)$pipe->enabled == '1') {
-            $services[] = [
-                'description' => gettext('CAKE shaper'),
-                'configd' => [
-                    'restart' => ['shaper reload'],
-                ],
-                'pidfile' => '/var/run/cake.pid',
-                'locked' => true,
-                'name' => 'cake',
-            ];
-            break;
+    try {
+        foreach ((new \OPNsense\Cake\Cake())->pipes->pipe->iterateItems() as $pipe) {
+            if ((string)$pipe->enabled == '1') {
+                $services[] = [
+                    'description' => gettext('CAKE shaper'),
+                    'configd' => [
+                        'restart' => ['shaper reload'],
+                    ],
+                    'pidfile' => '/var/run/cake.pid',
+                    'locked' => true,
+                    'name' => 'cake',
+                ];
+                break;
+            }
         }
+    } catch (\Throwable $e) {
+        error_log($e);
     }
 
     return $services;

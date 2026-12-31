@@ -1,2 +1,9 @@
-# os-cake: load the shaper rules through the CAKE wrapper
-dnctl_program="/usr/local/opnsense/scripts/cake/dnctl.py"
+# os-cake: load the shaper rules through the CAKE wrapper, unless it does not run (its files
+# incomplete, power lost just after the installation): then with /sbin/dnctl, as without the plugin.
+# It has to answer, as an empty file is a shell script that succeeds
+if [ "$(/usr/local/opnsense/scripts/cake/dnctl.py -t 2> /dev/null)" = "complete" ]; then
+	dnctl_program="/usr/local/opnsense/scripts/cake/dnctl.py"
+else
+	dnctl_program="/sbin/dnctl"
+	logger -t cake -p daemon.err "the plugin's files are damaged, install it again; pipes keep their own scheduler"
+fi

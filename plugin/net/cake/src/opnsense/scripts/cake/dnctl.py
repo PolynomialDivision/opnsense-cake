@@ -140,7 +140,8 @@ def load_cake(rules_file, pipes):
         os.unlink(f_out.name)
 
 
-if __name__ == '__main__':
+def main():
+    """ load the rules, and exit with dnctl's status """
     rules_file = sys.argv[1] if len(sys.argv) > 1 else '/usr/local/etc/dnctl.conf'
     syslog.openlog('cake', facility=syslog.LOG_LOCAL4)
     lock = lock_run()
@@ -215,5 +216,14 @@ if __name__ == '__main__':
     except Exception as e:
         syslog.syslog(syslog.LOG_ERR, 'CAKE setup failed (%s), pipes keep their own scheduler' % e)
 
+    # the pipes first: they matter more than how the service shows
+    result = load_stock(rules_file)
     set_active(False)
-    sys.exit(load_stock(rules_file))
+    sys.exit(result)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] != ['-t']:
+        main()
+    # etc/rc.conf.d/dnctl waits for this: the last line, so a file cut short does not say it
+    print('complete')
