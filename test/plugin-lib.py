@@ -872,6 +872,26 @@ class Subtick(unittest.TestCase):
         self.assertFalse(lib.st_status()['current'])
 
 
+class WrapperComplete(unittest.TestCase):
+    """ dnctl.py -t, which etc/rc.conf.d/dnctl asks before it uses the wrapper """
+    SCRIPTS = os.path.dirname(os.path.abspath(status.__file__))
+
+    def answer(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'dnctl.py')
+            with open(path, 'w') as f_out:
+                f_out.write(text)
+            return lib.subprocess.run([sys.executable, path, '-t'], capture_output=True, text=True,
+                                      env=dict(os.environ, PYTHONPATH=self.SCRIPTS, PYTHONDONTWRITEBYTECODE='1')).stdout.strip()
+
+    def test_complete_only(self):
+        with open(os.path.join(self.SCRIPTS, 'dnctl.py')) as f_in:
+            lines = f_in.readlines()
+        self.assertEqual(self.answer(''.join(lines)), 'complete')
+        for n in [0, *range(20, len(lines), 20), len(lines) - 2, len(lines) - 1]:
+            self.assertEqual(self.answer(''.join(lines[:n])), '', '%d lines' % n)
+
+
 class WrapperLock(unittest.TestCase):
     """ one run of dnctl.py at a time, without waiting for good on a hung one """
     def setUp(self):
